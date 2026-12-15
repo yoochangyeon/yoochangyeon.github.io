@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## Project Overview
 
 Korean-language tech blog ("개발하는 유에녹") built on the AstroWind template. Static site using Astro 5 + Tailwind CSS 3, deployed to GitHub Pages via GitHub Actions on push to `main`.
@@ -41,25 +39,15 @@ Key settings in `src/config.yaml`: site metadata, SEO defaults, blog permalink p
 ### Routing
 
 - `src/pages/index.astro` - Homepage with profile + latest posts
-- `src/pages/[...blog]/` - Blog routes (list, individual posts)
+- `src/pages/[...blog]/` - Blog routes: list/posts (`index.astro`, `[...page].astro`), `[category]/[...page].astro`, `[tag]/[...page].astro`. Route bases (`blog`, `category`, `tag`) come from `apps.blog.*.pathname` in `src/config.yaml`
 - `src/pages/category/` - Category listing
 - `src/pages/about.astro` - About page
 - `src/pages/rss.xml.ts` - RSS feed
 - `src/pages/search-index.json.ts` - Search index for client-side search
 
-### Component Organization
-
-- `src/components/widgets/` - Page-level sections (Header, Footer, Hero, Profile, etc.)
-- `src/components/blog/` - Blog-specific components (SinglePost, TableOfContents, Comments, Sidebar)
-- `src/components/ui/` - Reusable UI primitives (Button, Form, Headline, ItemGrid)
-- `src/components/common/` - Shared infrastructure (Metadata, Analytics, SearchModal, Image)
-- `src/components/seo/` - Structured data schemas (ArticleSchema, WebsiteSchema, BreadcrumbSchema)
-
 ### Layout Hierarchy
 
 `Layout.astro` (base HTML) -> `PageLayout.astro` / `MarkdownLayout.astro` / `LandingLayout.astro`
-
-Layout.astro includes: CommonMeta, Favicons, CustomStyles, Metadata, SiteVerification, Analytics, WebsiteSchema, and Astro View Transitions.
 
 ### Styling
 
@@ -83,16 +71,18 @@ Site navigation (header links, footer links, social links) is defined in `src/na
 
 ### Deployment
 
-GitHub Actions workflow (`.github/workflows/deploy.yml`) builds and deploys to GitHub Pages on push to `main`. Uses Node 20.
+GitHub Actions workflow (`.github/workflows/deploy.yml`) builds and deploys to GitHub Pages on push to `main`. Uses Node 20. This is the only deploy path: `vercel.json`, `netlify.toml`, `Dockerfile`, `nginx/` are AstroWind template leftovers and are not used.
 
-### Key Integrations
+### Other Files
 
-- `@astrojs/sitemap` - Auto-generated sitemap
-- `astro-icon` with `@iconify-json/tabler` - Icon system
-- `astro-compress` - HTML/CSS/JS minification (Image/SVG compression disabled)
-- `@astrolib/seo` - SEO meta tags
-- Giscus - Comment system (configured in `src/config.yaml`)
-- `unpic` - Universal image CDN support
+`scripts/extract-tistory.js`, `migrate-tistory.mjs`, `fix-excerpts.mjs` are one-off Tistory migration scripts. Design and SEO decisions are in `DESIGN_SPEC.md` and `SEO_GUIDE.md`.
+
+## 새 글 쓰기
+
+- File: `src/data/post/<slug>.mdx` (all existing posts are `.mdx`). The slug becomes the URL (`/%slug%`).
+- Frontmatter: `title`, `publishDate` (e.g. `2021-04-09T00:00:00Z`), `author: "유창연"`, `category` (one of `Backend`, `Database`, `DevOps`, `Fundamentals`, `Machine Learning`, `Troubleshooting`), `tags` (lowercase, e.g. `["aws", "linux"]`), `draft`.
+- Cover image: put files in `src/assets/images/posts/<slug>/` and reference as `image: "~/assets/images/posts/<slug>/image-0.png"`.
+- MDX can import components, e.g. `import GitHubCard from '~/components/ui/GitHubCard.astro';`.
 
 ## Conventions
 
